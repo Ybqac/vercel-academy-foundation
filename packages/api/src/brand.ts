@@ -341,6 +341,7 @@ export async function fetchTeamMembers(
   await new Promise((resolve) => setTimeout(resolve, 300));
 
   if (!cachedTeamMembers) {
+    faker.seed(11);
     cachedTeamMembers = Array.from({ length: 50 }, () => generateTeamMember());
   }
 
@@ -373,6 +374,7 @@ export async function fetchGalleryItems(
   await new Promise((resolve) => setTimeout(resolve, 350));
 
   if (!cachedGalleryItems) {
+    faker.seed(22);
     cachedGalleryItems = Array.from({ length: 100 }, () =>
       generateGalleryItem()
     );
@@ -409,6 +411,7 @@ export async function fetchTestimonials(
   await new Promise((resolve) => setTimeout(resolve, 250));
 
   if (!cachedTestimonials) {
+    faker.seed(33);
     cachedTestimonials = Array.from({ length: 30 }, () =>
       generateTestimonial()
     );
@@ -433,6 +436,7 @@ export async function fetchServices(limit?: number): Promise<Service[]> {
   await new Promise((resolve) => setTimeout(resolve, 200));
 
   if (!cachedServices) {
+    faker.seed(44);
     cachedServices = SERVICE_NAMES.map((name) => generateService({ name }));
   }
 
@@ -456,6 +460,7 @@ export async function fetchContactInfo(): Promise<ContactInfo> {
   await new Promise((resolve) => setTimeout(resolve, 150));
 
   if (!cachedCompanyInfo) {
+    faker.seed(77);
     cachedCompanyInfo = {
       email: faker.internet.email({ provider: 'company.com' }),
       phone: faker.phone.number(),
@@ -498,6 +503,7 @@ export async function fetchCompanyStats(): Promise<CompanyStats> {
   await new Promise((resolve) => setTimeout(resolve, 100));
 
   if (!cachedCompanyStats) {
+    faker.seed(88);
     cachedCompanyStats = {
       employeeCount: faker.number.int({ min: 50, max: 500 }),
       projectsCompleted: faker.number.int({ min: 100, max: 1000 }),
@@ -529,6 +535,7 @@ export async function fetchFAQs(
   await new Promise((resolve) => setTimeout(resolve, 200));
 
   if (!cachedFAQs) {
+    faker.seed(55);
     cachedFAQs = Array.from({ length: 20 }, (_, i) => generateFAQ(i));
   }
 
@@ -559,6 +566,7 @@ export async function fetchClients(
   await new Promise((resolve) => setTimeout(resolve, 250));
 
   if (!cachedClients) {
+    faker.seed(66);
     cachedClients = Array.from({ length: 50 }, () => generateClient());
   }
 

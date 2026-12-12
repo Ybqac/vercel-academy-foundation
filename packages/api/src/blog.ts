@@ -21,6 +21,8 @@ export type BlogPost = {
   likes: number;
 };
 
+const TRAILING_DOTS = /\.+$/u;
+
 // Categories for blog posts
 const CATEGORIES = [
   'Technology',
@@ -38,7 +40,10 @@ const CATEGORIES = [
 // Generate a single blog post
 const generateBlogPost = (overrides?: Partial<BlogPost>): BlogPost => {
   const title = faker.lorem.sentence({ min: 3, max: 8 });
-  const slug = faker.helpers.slugify(title).toLowerCase();
+  const slug = faker.helpers
+    .slugify(title)
+    .toLowerCase()
+    .replace(TRAILING_DOTS, '');
   const content = faker.lorem.paragraphs({ min: 8, max: 15 }, '\n\n');
   const wordCount = content.split(' ').length;
   const readingTime = Math.ceil(wordCount / 200); // Assuming 200 words per minute
@@ -84,14 +89,32 @@ const generateBlogPost = (overrides?: Partial<BlogPost>): BlogPost => {
   };
 };
 
-// Memoize generated posts to maintain consistency during development
-let cachedPosts: BlogPost[] | null = null;
+// Memoize generated posts to maintain consistency during development.
+// globalThis keeps one cache when Next.js bundles this module more than once.
+type BlogCache = { posts: BlogPost[] | null };
+
+function readBlogCache(): BlogCache {
+  const store = globalThis as typeof globalThis & {
+    __acmeBlogSeeded?: BlogCache;
+  };
+
+  if (!store.__acmeBlogSeeded) {
+    store.__acmeBlogSeeded = { posts: null };
+  }
+
+  return store.__acmeBlogSeeded;
+}
+
+const blogCache = readBlogCache();
+
+const BLOG_SEED = 99;
 
 const getAllPosts = (): BlogPost[] => {
-  if (!cachedPosts) {
-    cachedPosts = Array.from({ length: 50 }, () => generateBlogPost());
+  if (!blogCache.posts) {
+    faker.seed(BLOG_SEED);
+    blogCache.posts = Array.from({ length: 50 }, () => generateBlogPost());
   }
-  return cachedPosts;
+  return blogCache.posts;
 };
 
 /**
@@ -105,11 +128,16 @@ export async function fetchPosts(limit = 10, offset = 0): Promise<BlogPost[]> {
   await new Promise((resolve) => setTimeout(resolve, 300));
 
   const allPosts = getAllPosts();
-  const sortedPosts = allPosts.sort(
+  const sortedPosts = [...allPosts].sort(
     (a, b) => b.publishedAt.getTime() - a.publishedAt.getTime()
   );
 
   return sortedPosts.slice(offset, offset + limit);
+}
+
+export async function fetchPostCount(): Promise<number> {
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  return getAllPosts().length;
 }
 
 /**
@@ -151,14 +179,7 @@ export async function fetchPostBySlug(slug: string): Promise<BlogPost | null> {
   await new Promise((resolve) => setTimeout(resolve, 200));
 
   const allPosts = getAllPosts();
-  const post = allPosts.find((p) => p.slug === slug);
-
-  // If not found, generate a new post with the given slug
-  if (!post) {
-    return generateBlogPost({ slug });
-  }
-
-  return post;
+  return allPosts.find((post) => post.slug === slug) ?? null;
 }
 
 /**
